@@ -1,0 +1,22 @@
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+
+# Archivos de monitoreo
+*.log
+
+# Configuración privada
+.env
+.streamlit/secrets.toml
+
+# Datos de entrenamiento
+dataset_cnn/
+
+# Notebooks de pruebas
+Untitled.ipynb
+pruebas.ipynb
+
+# Archivos temporales
+*.tmp
