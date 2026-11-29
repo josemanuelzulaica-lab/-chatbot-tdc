@@ -20,3 +20,8 @@ pruebas.ipynb
 
 # Archivos temporales
 *.tmp
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.bak
