@@ -25,6 +25,61 @@ st.set_page_config(
 
 st.markdown("""
 <style>
+[data-testid="stAppDeployButton"] {
+    display: none !important;
+}
+
+[data-testid="stHeader"] {
+    display: none !important;
+}
+
+[data-testid="stDecoration"] {
+    display: none !important;
+}
+
+.block-container {
+    padding-top: 0rem !important;
+    padding-bottom: 1rem !important;
+    max-width: 850px;
+}
+
+h1 {
+    font-size: 25px !important;
+    line-height: 1.4 !important;
+    margin-top: 0 !important;
+    margin-bottom: 4px !important;
+}
+div[data-testid="stVerticalBlock"] {
+    gap: 0.7rem;
+}
+
+
+.st-key-btn_limpiar button {
+    min-height: 28px !important;
+    padding: 4px 10px !important;
+    font-size: 13px !important;
+}
+
+
+h3 {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+
+.st-key-btn_limpiar button {
+    background-color: #E7E7E7 !important;
+    color: #333333 !important;
+    border: 1px solid #D0D0D0 !important;
+    border-radius: 8px !important;
+}
+
+
+.st-key-btn_limpiar button:hover {
+    background-color: #D8D8D8 !important;
+    color: #333333 !important;
+}
+
 .st-key-imagen_chat [data-testid="stFileUploaderDropzone"] button {
     text-indent: -9999px !important;
     position: relative;
@@ -44,8 +99,10 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 st.title("Asistente para dudas de Tarjetas de Crédito")
+
+
 st.write(
-    "Bienvenid@. Ahora a través de este chat, puedes realizar consultas sobre pagos, "
+    "Bienvenid@. En este chat, puedes aclarar dudas sobre pagos, "
     "intereses, fechas de corte y uso de tu tarjeta."
 )
 
@@ -63,18 +120,27 @@ if "mensajes" not in st.session_state:
     st.session_state.mensajes = []
 
 
-col_titulo, col_boton = st.columns([3, 2], vertical_alignment="center")
+col_titulo, col_boton = st.columns(
+    [4, 2],
+    vertical_alignment="center"
+)
 
 with col_titulo:
-    st.subheader("Conversación")
+    st.markdown("#### Conversación")
 
 with col_boton:
-    if st.button("Limpiar conversación", use_container_width=True):
+    if st.button(
+        "Limpiar conversación",
+        key="btn_limpiar",
+        type="secondary",
+        use_container_width=True
+    ):
         st.session_state.mensajes = []
         st.rerun()
 
+
 contenedor_chat = st.container(
-    height=300,
+    height=250,
     border=True
 )
 
