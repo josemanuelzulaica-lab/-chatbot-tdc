@@ -22,6 +22,27 @@ st.set_page_config(
     layout="centered"
 )
 
+
+st.markdown("""
+<style>
+.st-key-imagen_chat [data-testid="stFileUploaderDropzone"] button {
+    text-indent: -9999px !important;
+    position: relative;
+}
+
+.st-key-imagen_chat [data-testid="stFileUploaderDropzone"] button::after {
+    content: "Subir";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    text-indent: 0;
+    font-size: 14px;
+    color: #333333;
+}
+</style>
+""", unsafe_allow_html=True)
+
 st.title("Asistente para dudas de Tarjetas de Crédito")
 st.write(
     "Bienvenid@. Ahora a través de este chat, puedes realizar consultas sobre pagos, "
@@ -53,7 +74,7 @@ with col_boton:
         st.rerun()
 
 contenedor_chat = st.container(
-    height=520,
+    height=300,
     border=True
 )
 
