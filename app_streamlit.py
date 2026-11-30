@@ -1,10 +1,5 @@
 
-
-import os
-import tempfile
-
 import streamlit as st
-
 import requests
 
 
@@ -16,50 +11,42 @@ try:
 except FileNotFoundError:
     API_URL = "http://127.0.0.1:5000"
 
+API_URL = API_URL.rstrip("/")
+
 
 st.set_page_config(
     page_title="Asistente de Tarjetas de Crédito",
-    layout="centered"
+    page_icon="💳",
+    layout="wide",
+    initial_sidebar_state="collapsed"
 )
 
 
 st.markdown("""
 <style>
-[data-testid="stAppDeployButton"] {
-    display: none !important;
-}
 
-[data-testid="stHeader"] {
-    display: none !important;
-}
 
+[data-testid="stAppDeployButton"],
+[data-testid="stHeader"],
 [data-testid="stDecoration"] {
     display: none !important;
 }
 
+
 .block-container {
-    padding-top: 0rem !important;
+    max-width: 1450px !important;
+    padding-top: 1.5rem !important;
     padding-bottom: 1rem !important;
-    max-width: 850px;
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
 }
+
 
 h1 {
-    font-size: 25px !important;
-    line-height: 1.4 !important;
-    margin-top: 0 !important;
+    font-size: 30px !important;
+    font-weight: 700 !important;
     margin-bottom: 4px !important;
 }
-div[data-testid="stVerticalBlock"] {
-    gap: 0.7rem;
-}
-
-
-.st-key-btn_limpiar button {
-    min-height: 28px !important;
-    padding: 4px 10px !important;
-    font-size: 13px !important;
-}
-
 
 h3 {
     margin-top: 0 !important;
@@ -67,122 +54,263 @@ h3 {
 }
 
 
-.st-key-btn_limpiar button {
-    background-color: #E7E7E7 !important;
-    color: #333333 !important;
-    border: 1px solid #D0D0D0 !important;
-    border-radius: 8px !important;
+div[data-testid="stVerticalBlock"] {
+    gap: 0.7rem;
 }
 
+
+[data-testid="stChatMessage"] {
+    border-radius: 14px !important;
+    padding: 14px !important;
+    margin-bottom: 10px !important;
+    border: 1px solid #E4E9EF;
+    background-color: #F8FAFC;
+}
+
+
+[data-testid="stChatMessage"]:has(
+    [data-testid="stChatMessageAvatarUser"]
+) {
+    background-color: #EAF3FB !important;
+    border-color: #D6E7F5 !important;
+}
+
+[data-testid="stChatMessage"]:has(
+    [data-testid="stChatMessageAvatarAssistant"]
+) {
+    background-color: #F8FAFC !important;
+}
+
+[data-testid="stChatMessageAvatarUser"] {
+    background-color: #006DB8 !important;
+    border-radius: 12px !important;
+}
+
+[data-testid="stChatMessageAvatarAssistant"] {
+    background-color: #E7F3F8 !important;
+    border-radius: 12px !important;
+}
+
+.st-key-btn_limpiar button {
+    background-color: #F0F2F5 !important;
+    color: #344054 !important;
+    border: 1px solid #D6DCE3 !important;
+    border-radius: 10px !important;
+    min-height: 35px !important;
+    font-size: 13px !important;
+}
 
 .st-key-btn_limpiar button:hover {
-    background-color: #D8D8D8 !important;
-    color: #333333 !important;
+    background-color: #E3E8EF !important;
 }
 
-.st-key-imagen_chat [data-testid="stFileUploaderDropzone"] button {
-    text-indent: -9999px !important;
-    position: relative;
+.st-key-panel_imagen {
+    background-color: #F8FAFC;
+    border: 1px solid #DFE5EC;
+    border-radius: 16px;
+    padding: 16px;
 }
 
-.st-key-imagen_chat [data-testid="stFileUploaderDropzone"] button::after {
-    content: "Subir";
+[data-testid="stChatInput"] {
+    border-radius: 12px !important;
+}
+
+@media (max-width: 768px) {
+
+    .block-container {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+        padding-top: 1rem !important;
+    }
+
+    h1 {
+        font-size: 23px !important;
+    }
+
+}
+
+.st-key-panel_imagen [data-testid="stFileUploaderDropzone"] button {
+    position: relative !important;
+    color: transparent !important;
+}
+
+.st-key-panel_imagen [data-testid="stFileUploaderDropzone"] button::after {
+    content: "Subir foto";
     position: absolute;
-    left: 50%;
     top: 50%;
+    left: 50%;
     transform: translate(-50%, -50%);
-    text-indent: 0;
-    font-size: 14px;
-    color: #333333;
+    color: #333333 !important;
+    font-size: 14px !important;
+    white-space: nowrap;
+}
+
+[data-testid="stFileUploaderDropzone"] small {
+    display: none !important;
+}
+
+[data-testid="stFileUploaderDropzoneInstructions"] {
+    display: none !important;
+}
+
+[data-testid="stFileUploaderDropzone"] button {
+    display: inline-flex !important;
 }
 </style>
 """, unsafe_allow_html=True)
-
-st.title("Asistente para dudas de Tarjetas de Crédito")
-
-
-st.write(
-    "Bienvenid@. En este chat, puedes aclarar dudas sobre pagos, "
-    "intereses, fechas de corte y uso de tu tarjeta."
-)
-
-st.caption(
-    "¡Hola! Te informamos que estás interactuando con un asistente virtual, por lo que la información proporcionada podría contener alguna imprecisión."
-
-    "Si tienes alguna duda o requieres confirmar información, te invitamos a contactar directamente a un ejecutivo en cualquiera de nuestras sucursales."
-
-    "Por tu seguridad, evita compartir información personal, confidencial o sensible a través de este chat."
-)
-
 
 
 if "mensajes" not in st.session_state:
     st.session_state.mensajes = []
 
+if "version_imagen" not in st.session_state:
+    st.session_state.version_imagen = 0
 
-col_titulo, col_boton = st.columns(
-    [4, 2],
-    vertical_alignment="center"
+
+st.title("💳 Asistente de Tarjetas de Crédito")
+
+st.write(
+    "Consulta tus dudas sobre pagos, intereses, "
+    "fechas de corte y uso de tarjetas de crédito."
 )
 
-with col_titulo:
-    st.markdown("#### Conversación")
+with st.expander("Aviso importante", expanded=False):
+    st.write(
+        "Estás interactuando con un asistente virtual. "
+        "La información proporcionada puede contener "
+        "alguna imprecisión."
+    )
 
-with col_boton:
-    if st.button(
-        "Limpiar conversación",
-        key="btn_limpiar",
-        type="secondary",
-        use_container_width=True
-    ):
-        st.session_state.mensajes = []
-        st.rerun()
+    st.write(
+        "Si necesitas confirmar información, consulta "
+        "directamente con un ejecutivo de BBVA."
+    )
+
+    st.warning(
+        "Por tu seguridad, evita compartir información "
+        "personal, confidencial o sensible."
+    )
 
 
-contenedor_chat = st.container(
-    height=250,
-    border=True
+st.divider()
+
+
+
+col_chat, col_imagen = st.columns(
+    [7, 3],
+    gap="large"
 )
 
-with contenedor_chat:
- 
+with col_chat:
 
-    for mensaje in st.session_state.mensajes:
-        with st.chat_message(mensaje["rol"]):
-            st.write(mensaje["contenido"])
+    col_titulo, col_boton = st.columns(
+        [4, 2],
+        vertical_alignment="center"
+    )
 
+    with col_titulo:
+        st.markdown("### Chat")
 
+    with col_boton:
+        if st.button(
+            "Limpiar Chat",
+            key="btn_limpiar",
+            use_container_width=True
+        ):
+            st.session_state.mensajes = []
+            st.session_state.version_imagen += 1
+            st.rerun()
 
-with st.container():
+    contenedor_chat = st.container(
+        height=450,
+        border=True
+    )
+
+    with contenedor_chat:
+
+        if not st.session_state.mensajes:
+            st.info(
+                "¡Hola! Soy tu asistente virtual. "
+                "Escribe una pregunta para comenzar."
+            )
+
+        for mensaje in st.session_state.mensajes:
+
+            if mensaje["rol"] == "user":
+
+                with st.chat_message(
+                    "user",
+                    avatar="👤"
+                ):
+                    st.write(mensaje["contenido"])
+
+            else:
+
+                with st.chat_message(
+                    "assistant",
+                    avatar="🤖"
+                ):
+                    st.write(mensaje["contenido"])
 
     pregunta = st.chat_input(
-        "Tienes alguna duda, escríbela aquí...",
+        "Escribe aquí tu pregunta...",
         key="entrada_chat"
     )
 
-    imagen = st.file_uploader(
-        "Quiero subir una imagen",
-        type=["png", "jpg", "jpeg"],
-        key="imagen_chat"
-    )
 
-    if imagen is not None:
-        st.image(
-            imagen,
-            caption="Imagen seleccionada",
-            width=250
+
+with col_imagen:
+
+    with st.container(key="panel_imagen"):
+
+        st.markdown("### 🖼️ Adjuntar imagen")
+
+        st.caption(
+            "Opcional: complementa tu pregunta "
+            "con una fotografía."
         )
+
+        imagen = st.file_uploader(
+            "Selecciona una imagen",
+            type=["png", "jpg", "jpeg"],
+            key=(
+                f"imagen_chat_"
+                f"{st.session_state.version_imagen}"
+            )
+        )
+
+        if imagen is not None:
+
+            st.image(
+                imagen,
+                caption="Imagen seleccionada",
+                use_container_width=True
+            )
+
+            st.success(
+                "La imagen se enviará junto "
+                "con tu próxima pregunta."
+            )
+
+        else:
+            st.caption(
+                "Formatos permitidos: JPG y PNG."
+            )
 
 
 
 if pregunta:
+
     try:
         with st.spinner("Analizando tu consulta..."):
 
             if imagen is not None:
+
                 respuesta_api = requests.post(
                     f"{API_URL}/api/chat/imagen",
-                    data={"pregunta": pregunta},
+                    data={
+                        "pregunta": pregunta
+                    },
                     files={
                         "imagen": (
                             imagen.name,
@@ -192,36 +320,47 @@ if pregunta:
                     },
                     timeout=120
                 )
+
             else:
+
                 respuesta_api = requests.post(
                     f"{API_URL}/api/chat",
-                    json={"pregunta": pregunta},
+                    json={
+                        "pregunta": pregunta
+                    },
                     timeout=120
                 )
 
             respuesta_api.raise_for_status()
+
             respuesta = respuesta_api.json()["respuesta"]
 
     except requests.exceptions.RequestException:
+
         respuesta = (
             "No fue posible conectar con el servicio. "
             "Verifica que la API Flask esté funcionando."
         )
+
     except (ValueError, KeyError):
-        respuesta = "La API devolvió una respuesta no válida."
+
+        respuesta = (
+            "La API devolvió una respuesta no válida."
+        )
+
 
     st.session_state.mensajes.append({
         "rol": "user",
         "contenido": pregunta
     })
 
+
     st.session_state.mensajes.append({
         "rol": "assistant",
         "contenido": respuesta
     })
 
+
+    st.session_state.version_imagen += 1
+
     st.rerun()
-
-
-
-
